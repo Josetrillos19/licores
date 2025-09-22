@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Inventario - Surtilicores</title>
+    <link rel="stylesheet" href="../css/inventario.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="inventory-header">
+            <div class="header-content">
+                <h1><i class="fas fa-boxes"></i> Gestión de Inventario</h1>
+                <div class="header-actions">
+                    <button class="btn-back" onclick="window.location.href='admin.html'">
+                        <i class="fas fa-arrow-left"></i> Volver al Admin
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navegación de pestañas -->
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="productos">
+                <i class="fas fa-box"></i> Productos
+            </button>
+            <button class="tab-btn" data-tab="entradas">
+                <i class="fas fa-plus-circle"></i> Entradas
+            </button>
+            <button class="tab-btn" data-tab="salidas">
+                <i class="fas fa-minus-circle"></i> Salidas
+            </button>
+            <button class="tab-btn" data-tab="kardex">
+                <i class="fas fa-chart-line"></i> Kardex
+            </button>
+        </nav>
+
+        <!-- Contenido de pestañas -->
+        <main class="tabs-content">
+            <!-- Pestaña Productos -->
+            <div class="tab-content active" id="productos">
+                <div class="section-header">
+                    <h2>Productos en Inventario</h2>
+                    <button class="btn-primary" onclick="abrirModalProducto()">
+                        <i class="fas fa-plus"></i> Nuevo Producto
+                    </button>
+                </div>
+
+                <!-- Filtros -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Buscar:</label>
+                        <input type="text" id="buscar-producto" placeholder="Nombre o código...">
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoría:</label>
+                        <select id="filtro-categoria">
+                            <option value="">Todas</option>
+                            <option value="cerveza">Cerveza</option>
+                            <option value="whisky">Whisky</option>
+                            <option value="aguardiente">Aguardiente</option>
+                            <option value="vino">Vino</option>
+                            <option value="ron">Ron</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Stock:</label>
+                        <select id="filtro-stock">
+                            <option value="">Todos</option>
+                            <option value="bajo">Stock Bajo</option>
+                            <option value="normal">Stock Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabla de productos -->
+                <div class="table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Imagen</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productos-tbody">
+                            <!-- Productos se cargan aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña Entradas -->
+            <div class="tab-content" id="entradas">
+                <div class="section-header">
+                    <h2>Registrar Entrada de Mercancía</h2>
+                </div>
+
+                <div class="form-container">
+                    <form id="form-entrada" class="inventory-form" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entrada-producto">Producto *</label>
+                                <select id="entrada-producto" required>
+                                    <option value="">Seleccionar producto...</option>
+                                </select>
+                                <small class="product-id-display" id="entrada-product-id" style="display: none;">
+                                    ID del Producto: <strong></strong>
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label for="entrada-cantidad">Cantidad *</label>
+                                <input type="number" id="entrada-cantidad" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entrada-precio">Precio Unitario *</label>
+                                <input type="number" id="entrada-precio" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entrada-proveedor">Proveedor</label>
+                                <input type="text" id="entrada-proveedor">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entrada-factura">Número de Factura</label>
+                                <input type="text" id="entrada-factura">
+                            </div>
+                            <div class="form-group">
+                                <label for="entrada-archivo-factura">Adjuntar Factura</label>
+                                <input type="file" id="entrada-archivo-factura" accept=".pdf,.jpg,.jpeg,.png" class="file-input">
+                                <small class="file-help">Formatos: PDF, JPG, PNG (Máx. 5MB)</small>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="entrada-observaciones">Observaciones</label>
+                                <textarea id="entrada-observaciones" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-save"></i> Registrar Entrada
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Pestaña Salidas -->
+            <div class="tab-content" id="salidas">
+                <div class="section-header">
+                    <h2>Registrar Salida de Mercancía</h2>
+                </div>
+
+                <!-- Selector de Tipo de Salida Principal -->
+                <div class="tipo-salida-selector">
+                    <h3>Seleccione el Tipo de Salida:</h3>
+                    <div class="tipos-salida-grid">
+                        <div class="tipo-salida-card" onclick="seleccionarTipoSalida('venta')">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h4>Venta</h4>
+                            <p>Salida por venta a cliente</p>
+                        </div>
+                        <div class="tipo-salida-card" onclick="seleccionarTipoSalida('merma')">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h4>Merma/Pérdida</h4>
+                            <p>Productos dañados o vencidos</p>
+                        </div>
+                        <div class="tipo-salida-card" onclick="seleccionarTipoSalida('devolucion')">
+                            <i class="fas fa-undo"></i>
+                            <h4>Devolución</h4>
+                            <p>Devolución a proveedor</p>
+                        </div>
+                        <div class="tipo-salida-card" onclick="seleccionarTipoSalida('ajuste')">
+                            <i class="fas fa-balance-scale"></i>
+                            <h4>Ajuste</h4>
+                            <p>Ajuste de inventario</p>
+                        </div>
+                        <div class="tipo-salida-card" onclick="seleccionarTipoSalida('traslado')">
+                            <i class="fas fa-truck"></i>
+                            <h4>Traslado</h4>
+                            <p>Traslado a otra ubicación</p>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <!-- Formularios Específicos por Tipo -->
+                <div id="formularios-salida" style="display: none;">
+                    
+                    <!-- Formulario Venta -->
+                    <div id="form-venta" class="form-container tipo-form" style="display: none;">
+                        <div class="form-header">
+                            <h3><i class="fas fa-shopping-cart"></i> Registrar Venta</h3>
+                            <button type="button" class="btn-secondary" onclick="volverTiposSalida()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                        <form class="inventory-form" onsubmit="registrarSalida(event, 'venta')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="venta-producto">Producto *</label>
+                                    <select id="venta-producto" required>
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="venta-cantidad">Cantidad *</label>
+                                    <input type="number" id="venta-cantidad" min="1" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="venta-cliente">Cliente *</label>
+                                    <input type="text" id="venta-cliente" required placeholder="Nombre del cliente">
+                                </div>
+                                <div class="form-group">
+                                    <label for="venta-precio">Precio de Venta *</label>
+                                    <input type="number" id="venta-precio" step="0.01" min="0" required placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="venta-documento">Documento de Venta</label>
+                                    <input type="text" id="venta-documento" placeholder="Factura, recibo, etc.">
+                                </div>
+                                <div class="form-group">
+                                    <label for="venta-metodo-pago">Método de Pago</label>
+                                    <select id="venta-metodo-pago">
+                                        <option value="">Seleccionar...</option>
+                                        <option value="efectivo">Efectivo</option>
+                                        <option value="tarjeta">Tarjeta</option>
+                                        <option value="transferencia">Transferencia</option>
+                                        <option value="nequi">Nequi</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="venta-observaciones">Observaciones</label>
+                                    <textarea id="venta-observaciones" rows="2" placeholder="Observaciones adicionales..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-success">
+                                    <i class="fas fa-save"></i> Registrar Venta
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Formulario Merma -->
+                    <div id="form-merma" class="form-container tipo-form" style="display: none;">
+                        <div class="form-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Registrar Merma/Pérdida</h3>
+                            <button type="button" class="btn-secondary" onclick="volverTiposSalida()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                        <form class="inventory-form" onsubmit="registrarSalida(event, 'merma')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="merma-producto">Producto *</label>
+                                    <select id="merma-producto" required>
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="merma-cantidad">Cantidad *</label>
+                                    <input type="number" id="merma-cantidad" min="1" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="merma-motivo">Motivo de la Merma *</label>
+                                    <select id="merma-motivo" required>
+                                        <option value="">Seleccionar motivo...</option>
+                                        <option value="vencido">Producto vencido</option>
+                                        <option value="dañado">Producto dañado</option>
+                                        <option value="robo">Robo/Hurto</option>
+                                        <option value="deterioro">Deterioro natural</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="merma-responsable">Responsable</label>
+                                    <input type="text" id="merma-responsable" placeholder="Quien reporta la merma">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="merma-observaciones">Descripción Detallada *</label>
+                                    <textarea id="merma-observaciones" rows="3" required placeholder="Describa detalladamente el motivo de la merma..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-warning">
+                                    <i class="fas fa-save"></i> Registrar Merma
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Formulario Devolución -->
+                    <div id="form-devolucion" class="form-container tipo-form" style="display: none;">
+                        <div class="form-header">
+                            <h3><i class="fas fa-undo"></i> Registrar Devolución a Proveedor</h3>
+                            <button type="button" class="btn-secondary" onclick="volverTiposSalida()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                        <form class="inventory-form" onsubmit="registrarSalida(event, 'devolucion')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="devolucion-producto">Producto *</label>
+                                    <select id="devolucion-producto" required>
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="devolucion-cantidad">Cantidad *</label>
+                                    <input type="number" id="devolucion-cantidad" min="1" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="devolucion-proveedor">Proveedor *</label>
+                                    <input type="text" id="devolucion-proveedor" required placeholder="Nombre del proveedor">
+                                </div>
+                                <div class="form-group">
+                                    <label for="devolucion-numero">Número de Devolución</label>
+                                    <input type="text" id="devolucion-numero" placeholder="DEV-001">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="devolucion-motivo">Motivo de Devolución *</label>
+                                    <select id="devolucion-motivo" required>
+                                        <option value="">Seleccionar motivo...</option>
+                                        <option value="defectuoso">Producto defectuoso</option>
+                                        <option value="vencido">Producto vencido</option>
+                                        <option value="exceso">Exceso de inventario</option>
+                                        <option value="cambio">Cambio de producto</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="devolucion-autorizacion">Autorización</label>
+                                    <input type="text" id="devolucion-autorizacion" placeholder="Número de autorización">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="devolucion-observaciones">Observaciones</label>
+                                    <textarea id="devolucion-observaciones" rows="2" placeholder="Detalles adicionales..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-info">
+                                    <i class="fas fa-save"></i> Registrar Devolución
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Formulario Ajuste -->
+                    <div id="form-ajuste" class="form-container tipo-form" style="display: none;">
+                        <div class="form-header">
+                            <h3><i class="fas fa-balance-scale"></i> Registrar Ajuste de Inventario</h3>
+                            <button type="button" class="btn-secondary" onclick="volverTiposSalida()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                        <form class="inventory-form" onsubmit="registrarSalida(event, 'ajuste')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ajuste-producto">Producto *</label>
+                                    <select id="ajuste-producto" required>
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ajuste-cantidad">Cantidad *</label>
+                                    <input type="number" id="ajuste-cantidad" min="1" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ajuste-motivo">Motivo del Ajuste *</label>
+                                    <select id="ajuste-motivo" required>
+                                        <option value="">Seleccionar motivo...</option>
+                                        <option value="conteo">Diferencia en conteo físico</option>
+                                        <option value="sistema">Error del sistema</option>
+                                        <option value="robo">Robo/Faltante</option>
+                                        <option value="error-registro">Error en registro anterior</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ajuste-autorizado">Autorizado por *</label>
+                                    <input type="text" id="ajuste-autorizado" required placeholder="Nombre del supervisor">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="ajuste-observaciones">Justificación del Ajuste *</label>
+                                    <textarea id="ajuste-observaciones" rows="3" required placeholder="Explique detalladamente el motivo del ajuste..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> Registrar Ajuste
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Formulario Traslado -->
+                    <div id="form-traslado" class="form-container tipo-form" style="display: none;">
+                        <div class="form-header">
+                            <h3><i class="fas fa-truck"></i> Registrar Traslado</h3>
+                            <button type="button" class="btn-secondary" onclick="volverTiposSalida()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                        <form class="inventory-form" onsubmit="registrarSalida(event, 'traslado')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="traslado-producto">Producto *</label>
+                                    <select id="traslado-producto" required>
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="traslado-cantidad">Cantidad *</label>
+                                    <input type="number" id="traslado-cantidad" min="1" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="traslado-destino">Destino *</label>
+                                    <input type="text" id="traslado-destino" required placeholder="Ubicación de destino">
+                                </div>
+                                <div class="form-group">
+                                    <label for="traslado-responsable">Responsable del Traslado *</label>
+                                    <input type="text" id="traslado-responsable" required placeholder="Nombre del responsable">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="traslado-documento">Documento de Traslado</label>
+                                    <input type="text" id="traslado-documento" placeholder="Guía, remisión, etc.">
+                                </div>
+                                <div class="form-group">
+                                    <label for="traslado-fecha-entrega">Fecha Estimada de Entrega</label>
+                                    <input type="date" id="traslado-fecha-entrega">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="traslado-observaciones">Observaciones</label>
+                                    <textarea id="traslado-observaciones" rows="2" placeholder="Detalles del traslado..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-info">
+                                    <i class="fas fa-save"></i> Registrar Traslado
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                 
+
+            <!-- Pestaña Kardex -->
+            <div class="tab-content" id="kardex">
+                <div class="section-header">
+                    <h2>Kardex de Productos</h2>
+                </div>
+
+                <div class="kardex-controls">
+                    <div class="form-group">
+                        <label for="kardex-producto">Seleccionar Producto:</label>
+                        <select id="kardex-producto">
+                            <option value="">Seleccionar producto...</option>
+                        </select>
+                    </div>
+                    <button class="btn-info" onclick="cargarKardex()">
+                        <i class="fas fa-search"></i> Ver Kardex
+                    </button>
+                </div>
+
+                <div id="kardex-container" class="table-container" style="display: none;">
+                    <h3 id="kardex-titulo"></h3>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unit.</th>
+                                <th>Tercero</th>
+                                <th>Documento</th>
+                                <th>Saldo</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kardex-tbody">
+                            <!-- Movimientos se cargan aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<!-- Modal Nuevo Producto -->
+<div id="modal-producto" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-box"></i> Nuevo Producto</h3>
+            <button class="close-btn" onclick="cerrarModalProducto()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="form-producto" class="inventory-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombreProducto"><i class="fas fa-tag"></i> Nombre del Producto *</label>
+                        <input type="text" id="nombreProducto" name="nombre" required placeholder="Nombre del producto">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoriaProducto"><i class="fas fa-list"></i> Categoría *</label>
+                        <select id="categoriaProducto" name="categoria" required>
+                            <option value="">Seleccionar categoría</option>
+                            <option value="whisky">Whisky</option>
+                            <option value="cerveza">Cerveza</option>
+                            <option value="aguardiente">Aguardiente</option>
+                            <option value="ron">Ron</option>
+                            <option value="vodka">Vodka</option>
+                            <option value="tequila">Tequila</option>
+                            <option value="vino">Vino</option>
+                            <option value="licor">Licor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="descripcionProducto"><i class="fas fa-align-left"></i> Descripción *</label>
+                        <textarea id="descripcionProducto" name="descripcion" rows="3" placeholder="Descripción del producto" required></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precioProducto"><i class="fas fa-dollar-sign"></i> Precio (COP) *</label>
+                        <input type="number" id="precioProducto" name="precio" min="0" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="stockProducto"><i class="fas fa-boxes"></i> Stock *</label>
+                        <input type="number" id="stockProducto" name="stock" min="0" required placeholder="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="imagenProducto"><i class="fas fa-image"></i> URL de Imagen</label>
+                        <input type="url" id="imagenProducto" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="cerrarModalProducto()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Cargando...</p>
+    </div>
+
+    <script src="../js/inventario.js"></script>
+</body>
+</html>
